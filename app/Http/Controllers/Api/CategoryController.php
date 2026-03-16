@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
-use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class CategoryController extends Controller
@@ -19,40 +20,26 @@ class CategoryController extends Controller
         return response()->json($category->loadCount('books'));
     }
 
-    public function store(Request $request)
+    public function store(StoreCategoryRequest $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:255|unique:categories',
-            'description' => 'nullable|string'
-        ]);
-
+        $data = $request->validated();
         $data['slug'] = Str::slug($data['name']);
-
-        $category = Category::create($data);
-
-        return response()->json($category, 201);
+        return response()->json(Category::create($data), 201);
     }
 
-    public function update(Request $request, Category $category)
+    public function update(UpdateCategoryRequest $request, Category $category)
     {
-        $data = $request->validate([
-            'name' => 'sometimes|string|max:255|unique:categories,name,' . $category->id,
-            'description' => 'nullable|string'
-        ]);
-
+        $data = $request->validated();
         if (isset($data['name'])) {
             $data['slug'] = Str::slug($data['name']);
         }
-
         $category->update($data);
-
         return response()->json($category);
     }
 
     public function destroy(Category $category)
     {
         $category->delete();
-
         return response()->json(['message' => 'Catégorie supprimée avec succès.']);
     }
 }

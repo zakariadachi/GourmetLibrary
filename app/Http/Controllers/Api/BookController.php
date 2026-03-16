@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreBookRequest;
+use App\Http\Requests\UpdateBookRequest;
 use App\Models\Book;
 use App\Models\Category;
 use Illuminate\Http\Request;
@@ -51,46 +53,26 @@ class BookController extends Controller
         return response()->json($book->load('category', 'copies'));
     }
 
-    public function store(Request $request)
+    public function store(StoreBookRequest $request)
     {
-        $data = $request->validate([
-            'title' => 'required|string|max:255',
-            'author' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'category_id' => 'required|exists:categories,id',
-            'total_pages' => 'nullable|integer|min:1',
-            'isbn' => 'nullable|string|unique:books'
-        ]);
-
+        $data = $request->validated();
         $data['slug'] = Str::slug($data['title']);
-
         return response()->json(Book::create($data), 201);
     }
 
-    public function update(Request $request, Category $category, Book $book)
+    public function update(UpdateBookRequest $request, Category $category, Book $book)
     {
-        $data = $request->validate([
-            'title' => 'sometimes|string|max:255',
-            'author' => 'sometimes|string|max:255',
-            'description' => 'nullable|string',
-            'category_id' => 'sometimes|exists:categories,id',
-            'total_pages' => 'nullable|integer|min:1',
-            'isbn' => 'nullable|string|unique:books,isbn,' . $book->id
-        ]);
-
+        $data = $request->validated();
         if (isset($data['title'])) {
             $data['slug'] = Str::slug($data['title']);
         }
-
         $book->update($data);
-
         return response()->json($book);
     }
 
     public function destroy(Category $category, Book $book)
     {
         $book->delete();
-
         return response()->json(['message' => 'Livre supprimé avec succès.']);
     }
 }
