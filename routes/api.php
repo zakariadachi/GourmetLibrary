@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookController;
+use App\Http\Controllers\Api\BookCopyController;
 use App\Http\Controllers\Api\CategoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -31,5 +32,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/categories/{category}/books', [BookController::class, 'store']);
         Route::put('/categories/{category}/books/{book}', [BookController::class, 'update']);
         Route::delete('/categories/{category}/books/{book}', [BookController::class, 'destroy']);
+
+        Route::get('/books/{book}/copies', [BookCopyController::class, 'index']);
+        Route::get('/books/{book}/copies/{copy}', [BookCopyController::class, 'show']);
+        Route::post('/books/{book}/copies', [BookCopyController::class, 'store']);
+        Route::put('/books/{book}/copies/{copy}', [BookCopyController::class, 'update']);
+        Route::delete('/books/{book}/copies/{copy}', [BookCopyController::class, 'destroy']);
     });
 });
